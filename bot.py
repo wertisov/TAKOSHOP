@@ -40,10 +40,13 @@ PRODUCTS = {
         },
     },
     "swift": {
-        "name": "Свифт",
+        "name": "Swift IOS 16-27.2.1",
         "prices": {
-            "1d": "1 день — 150 ₽",
-            "7d": "7 дней — 700 ₽",
+            "1d": "1 день — 100 ₽",
+            "3d": "3 дня — 200 ₽",
+            "5d": "5 дней — 350 ₽",
+            "7d": "7 дней — 500 ₽",
+            "15d": "15 дней — 700 ₽",
             "30d": "1 месяц — 1200 ₽",
         },
     },
@@ -56,7 +59,7 @@ def main_menu():
     return InlineKeyboardMarkup([
         [
             InlineKeyboardButton("Сертификат", callback_data="product:cert"),
-            InlineKeyboardButton("Свифт", callback_data="product:swift"),
+            InlineKeyboardButton("Swift IOS 16-27.2.1", callback_data="product:swift"),
         ]
     ])
 
