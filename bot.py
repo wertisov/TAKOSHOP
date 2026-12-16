@@ -1,6 +1,7 @@
 import asyncio
 import os
-from dotenv import load_dotenv
+import threading
+from flask import Flask
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import (
     Application,
@@ -9,17 +10,33 @@ from telegram.ext import (
     ContextTypes,
 )
 
-load_dotenv()
-TOKEN = os.getenv("BOT_TOKEN")
-ADMIN_ID = int(os.getenv("ADMIN_ID", "0"))
+try:
+    from dotenv import load_dotenv
+    load_dotenv(override=False)
+except ImportError:
+    pass
 
+TOKEN = os.getenv("BOT_TOKEN")
+ADMIN_ID = int(os.getenv("ADMIN_ID", "0") or "0")
+
+# --- Flask для Render ---
+web_app = Flask(__name__)
+
+@web_app.route("/")
+@web_app.route("/health")
+def health():
+    return "OK", 200
+
+def run_flask():
+    port = int(os.environ.get("PORT", 8080))
+    web_app.run(host="0.0.0.0", port=port, use_reloader=False)
+
+# --- Товары и цены ---
 PRODUCTS = {
     "cert": {
         "name": "Сертификат",
         "prices": {
-            "1d": "1 день — 100 ₽",
-            "7d": "7 дней — 500 ₽",
-            "30d": "30 дней — 1500 ₽",
+            "1y": "1 год — 500 ₽",
         },
     },
     "swift": {
@@ -27,7 +44,7 @@ PRODUCTS = {
         "prices": {
             "1d": "1 день — 150 ₽",
             "7d": "7 дней — 700 ₽",
-            "30d": "30 дней — 2000 ₽",
+            "30d": "1 месяц — 1200 ₽",
         },
     },
 }
@@ -124,6 +141,8 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 def main():
+    threading.Thread(target=run_flask, daemon=True).start()
+
     app = Application.builder().token(TOKEN).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("id", my_id))
